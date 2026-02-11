@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Add Question - ExamApp Portal{% endblock %}
+{% block page_title %}Add New Question{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'showallquestions' %}" class="text-decoration-none">Questions</a></li>
+<li class="breadcrumb-item active">Add Question</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-plus-circle-fill me-2"></i>Add New Question</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{% url 'addquestion' %}">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label">Question Text *</label>
+                        <textarea class="form-control" name="qtext" rows="3" placeholder="Enter the question..." required></textarea>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Option A *</label>
+                            <input type="text" class="form-control" name="op1" placeholder="Option A" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Option B *</label>
+                            <input type="text" class="form-control" name="op2" placeholder="Option B" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Option C *</label>
+                            <input type="text" class="form-control" name="op3" placeholder="Option C" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Option D *</label>
+                            <input type="text" class="form-control" name="op4" placeholder="Option D" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Correct Answer *</label>
+                            <select class="form-select" name="correct_ans" required>
+                                <option value="">-- Select Correct Option --</option>
+                                <option value="op1">Option A</option>
+                                <option value="op2">Option B</option>
+                                <option value="op3">Option C</option>
+                                <option value="op4">Option D</option>
+                            </select>
+                            <small class="text-muted">Select which option is the correct answer</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Subject *</label>
+                            <input type="text" class="form-control" name="subject" placeholder="e.g. Python, Math, Science" required>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-circle-fill me-2"></i>Save Question
+                        </button>
+                        <a href="{% url 'showallquestions' %}" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-arrow-left me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

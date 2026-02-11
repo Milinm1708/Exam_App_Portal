@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% block title %}Question CURD - ExamApp Portal{% endblock %}
+{% block page_title %}Question CURD Panel{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Question CURD</li>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Add Form -->
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0"><i class="bi bi-plus-circle-fill me-2"></i>Add New Question</h6>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{% url 'addquestioncurd' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Question Text</label>
+                        <textarea class="form-control" name="qtext" rows="3" placeholder="Question..." required></textarea>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Option A</label>
+                        <input type="text" class="form-control" name="op1" placeholder="Option A" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Option B</label>
+                        <input type="text" class="form-control" name="op2" placeholder="Option B" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Option C</label>
+                        <input type="text" class="form-control" name="op3" placeholder="Option C" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Option D</label>
+                        <input type="text" class="form-control" name="op4" placeholder="Option D" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Correct Answer</label>
+                        <select class="form-select" name="correct_ans" required>
+                            <option value="">-- Select --</option>
+                            <option value="op1">Option A</option>
+                            <option value="op2">Option B</option>
+                            <option value="op3">Option C</option>
+                            <option value="op4">Option D</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Subject</label>
+                        <input type="text" class="form-control" name="subject" placeholder="Subject" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-circle-fill me-2"></i>Add Question
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Questions Table -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between" style="background: linear-gradient(135deg,#F8FAFC,#EEF2FF);">
+                <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-table me-2"></i>All Questions ({{ questions|length }})</h6>
+                <a href="{% url 'showallquestions' %}" class="btn btn-sm btn-outline-primary">View Full Table</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" style="max-height:600px; overflow-y:auto;">
+                    <table class="table table-hover mb-0">
+                        <thead class="sticky-top">
+                            <tr>
+                                <th>ID</th>
+                                <th>Question</th>
+                                <th>Subject</th>
+                                <th>Correct</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for q in questions %}
+                        <tr id="row-{{ q.qid }}">
+                            <td>{{ q.qid }}</td>
+                            <td style="max-width:200px;">{{ q.qtext|truncatechars:50 }}</td>
+                            <td><span class="badge bg-primary">{{ q.subject }}</span></td>
+                            <td><span class="badge bg-success">{{ q.correct_ans }}</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-warning me-1" onclick="openEditModal({{ q.qid }}, '{{ q.qtext|escapejs }}', '{{ q.op1|escapejs }}', '{{ q.op2|escapejs }}', '{{ q.op3|escapejs }}', '{{ q.op4|escapejs }}', '{{ q.correct_ans|escapejs }}', '{{ q.subject|escapejs }}')">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </button>
+                                <form method="POST" action="{% url 'deletequestioncurd' %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="qid" value="{{ q.qid }}">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this question?')">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center py-4 text-muted">No questions yet</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title"><i class="bi bi-pencil-fill me-2"></i>Edit Question</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'updatequestioncurd' %}">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <input type="hidden" name="qid" id="edit_qid">
+                    <div class="mb-3">
+                        <label class="form-label">Question Text</label>
+                        <textarea class="form-control" name="qtext" id="edit_qtext" rows="3"></textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Option A</label>
+                            <input type="text" class="form-control" name="op1" id="edit_op1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Option B</label>
+                            <input type="text" class="form-control" name="op2" id="edit_op2">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Option C</label>
+                            <input type="text" class="form-control" name="op3" id="edit_op3">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Option D</label>
+                            <input type="text" class="form-control" name="op4" id="edit_op4">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Correct Answer</label>
+                            <select class="form-select" name="correct_ans" id="edit_correct_ans">
+                                <option value="op1">Option A</option>
+                                <option value="op2">Option B</option>
+                                <option value="op3">Option C</option>
+                                <option value="op4">Option D</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Subject</label>
+                            <input type="text" class="form-control" name="subject" id="edit_subject">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-warning"><i class="bi bi-save-fill me-2"></i>Save Changes</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openEditModal(qid, qtext, op1, op2, op3, op4, correct_ans, subject) {
+    document.getElementById('edit_qid').value = qid;
+    document.getElementById('edit_qtext').value = qtext;
+    document.getElementById('edit_op1').value = op1;
+    document.getElementById('edit_op2').value = op2;
+    document.getElementById('edit_op3').value = op3;
+    document.getElementById('edit_op4').value = op4;
+    document.getElementById('edit_correct_ans').value = correct_ans;
+    document.getElementById('edit_subject').value = subject;
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam - ExamApp Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4F46E5; }
+        body { background: #F1F5F9; font-family: 'Segoe UI', sans-serif; }
+
+        .exam-topbar {
+            background: linear-gradient(135deg, #1E1B4B, #4F46E5);
+            color: #fff; padding: 14px 24px;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 2px 15px rgba(0,0,0,.2);
+        }
+
+        .question-card {
+            background: #fff; border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,.08);
+            overflow: hidden;
+        }
+
+        .question-header {
+            background: linear-gradient(135deg, #EEF2FF, #F0F9FF);
+            padding: 20px 28px;
+            border-bottom: 2px solid #E0E7FF;
+        }
+
+        .question-text {
+            font-size: 1.15rem; font-weight: 600;
+            color: #1E1B4B; line-height: 1.7;
+        }
+
+        .option-label {
+            display: flex; align-items: center; gap: 14px;
+            padding: 14px 20px;
+            border: 2px solid #E2E8F0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all .2s;
+            background: #fff;
+            margin-bottom: 12px;
+        }
+
+        .option-label:hover { border-color: var(--primary); background: #EEF2FF; }
+
+        input[type=radio]:checked + .option-label {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, #EEF2FF, #E0E7FF);
+        }
+
+        .option-badge {
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            background: #E2E8F0;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: .85rem;
+            flex-shrink: 0;
+        }
+
+        input[type=radio]:checked + .option-label .option-badge {
+            background: var(--primary); color: #fff;
+        }
+
+        .btn-nav { border-radius: 10px; font-weight: 600; padding: 10px 24px; }
+
+        /* Progress dots */
+        .q-nav-dot {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: .75rem; font-weight: 600;
+            background: #E2E8F0; color: #64748B; margin: 2px;
+            cursor: pointer; border: none;
+            transition: all .2s;
+        }
+        .q-nav-dot.answered { background: #10B981; color: #fff; }
+        .q-nav-dot.current { background: var(--primary); color: #fff; }
+    </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="exam-topbar">
+    <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-mortarboard-fill fs-4"></i>
+        <div>
+            <div class="fw-bold">ExamApp Portal</div>
+            <small class="opacity-75">{{ subject }} Examination</small>
+        </div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <span class="badge bg-white text-dark py-2 px-3">
+            <i class="bi bi-person-fill me-1 text-primary"></i>{{ request.session.student_name }}
+        </span>
+        <span class="badge bg-warning text-dark py-2 px-3">
+            <i class="bi bi-question-circle-fill me-1"></i>Q {{ question_number }} / {{ total }}
+        </span>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-4">
+
+        <!-- MAIN QUESTION -->
+        <div class="col-lg-8">
+            <div class="question-card">
+                <div class="question-header">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary px-3 py-2">Question {{ question_number }} of {{ total }}</span>
+                        <span class="badge bg-secondary px-3 py-2"><i class="bi bi-book me-1"></i>{{ subject }}</span>
+                    </div>
+                    <div class="question-text">{{ question.qtext }}</div>
+                </div>
+
+                <div class="p-4">
+                    <form id="examForm">
+                        {% for opt, label in options|default:"" %}
+                        {% endfor %}
+                        <input type="hidden" name="qid" value="{{ question.qid }}">
+
+                        {% for opt_key, opt_label, opt_val in options_list %}
+                        <div>
+                            <input type="radio" name="selected_answer" id="opt_{{ opt_key }}" value="{{ opt_key }}"
+                                class="d-none"
+                                {% if selected_answer == opt_key %}checked{% endif %}>
+                            <label for="opt_{{ opt_key }}" class="option-label w-100">
+                                <div class="option-badge">{{ opt_label }}</div>
+                                <span>{{ opt_val }}</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </form>
+                </div>
+
+                <!-- NAVIGATION BUTTONS -->
+                <div class="p-4 border-top bg-light d-flex justify-content-between align-items-center">
+                    {% if current_index > 0 %}
+                    <form method="POST" action="{% url 'previousquestion' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="qid" id="prev_qid" value="{{ question.qid }}">
+                        <input type="hidden" name="selected_answer" id="prev_ans">
+                        <button type="submit" class="btn btn-outline-secondary btn-nav" onclick="syncAnswer('prev_ans')">
+                            <i class="bi bi-chevron-left me-1"></i>Previous
+                        </button>
+                    </form>
+                    {% else %}
+                    <div></div>
+                    {% endif %}
+
+                    {% if current_index < total|add:"-1" %}
+
+                    <form method="POST" action="{% url 'nextquestion' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="qid" value="{{ question.qid }}">
+                        <input type="hidden" name="selected_answer" id="next_ans">
+                        <button type="submit" class="btn btn-primary btn-nav" onclick="syncAnswer('next_ans')">
+                            Next <i class="bi bi-chevron-right ms-1"></i>
+                        </button>
+                    </form>
+                    {% else %}
+                    <form method="POST" action="{% url 'endtest' %}" onsubmit="return confirm('Submit exam? You cannot change answers after submission.')">
+                        {% csrf_token %}
+                        <input type="hidden" name="qid" value="{{ question.qid }}">
+                        <input type="hidden" name="selected_answer" id="submit_ans">
+                        <button type="submit" class="btn btn-success btn-nav" onclick="syncAnswer('submit_ans')">
+                            <i class="bi bi-check-circle-fill me-2"></i>Submit Exam
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- SIDEBAR: Progress & Info -->
+        <div class="col-lg-4">
+            <!-- Progress -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-activity me-2 text-primary"></i>Exam Progress</h6>
+                    <div class="progress mb-2" style="height:8px;">
+                        <div class="progress-bar bg-primary" style="width:{{ question_number|floatformat:0 }}%;"></div>
+                    </div>
+                    <small class="text-muted">{{ question_number }} of {{ total }} questions viewed</small>
+
+                    <div class="row g-2 mt-3">
+                        <div class="col-6">
+                            <div class="text-center p-2 bg-success bg-opacity-10 rounded">
+                                <div class="fw-bold text-success fs-4">{{ answered|length }}</div>
+                                <small class="text-muted">Answered</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center p-2 bg-warning bg-opacity-10 rounded">
+                                <div class="fw-bold text-warning fs-4">{{ total|add:"-"|add:answered|length|default:0 }}</div>
+                                <small class="text-muted">Remaining</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Navigator -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-grid me-2"></i>Question Navigator</h6>
+                </div>
+                <div class="card-body">
+                    {% for q in exam_questions %}
+                    <a href="{% url 'starttest' %}?subject={{ subject }}&goto={{ forloop.counter0 }}" class="q-nav-dot
+                        {% if forloop.counter0 == current_index %}current
+                        {% elif q.qid|stringformat:'s' in answered %}answered{% endif %}">
+                        {{ forloop.counter }}
+                    </a>
+                    {% endfor %}
+                    <div class="mt-3 d-flex gap-2 flex-wrap">
+                        <span><span class="q-nav-dot current" style="display:inline-flex;">c</span> Current</span>
+                        <span><span class="q-nav-dot answered" style="display:inline-flex;">✓</span> Answered</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function syncAnswer(targetId) {
+    const selected = document.querySelector('input[name="selected_answer"]:checked');
+    if (selected) {
+        document.getElementById(targetId).value = selected.value;
+    }
+}
+</script>
+</body>
+</html>

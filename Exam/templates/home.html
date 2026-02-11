@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - ExamApp Portal{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- STAT CARDS -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #4F46E5, #7C3AED);">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Total Questions</div>
+                    <div class="stat-number">{{ total_questions }}</div>
+                    <small>In database</small>
+                </div>
+                <i class="bi bi-question-circle-fill stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #06B6D4, #0E7490);">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Total Students</div>
+                    <div class="stat-number">{{ total_students }}</div>
+                    <small>Registered</small>
+                </div>
+                <i class="bi bi-people-fill stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #10B981, #059669);">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Exams Completed</div>
+                    <div class="stat-number">{{ total_results }}</div>
+                    <small>Total attempts</small>
+                </div>
+                <i class="bi bi-bar-chart-fill stat-icon"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QUICK ACTIONS -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header" style="background: linear-gradient(135deg, #F8FAFC, #EEF2FF);">
+                <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-lightning-fill me-2"></i>Quick Actions</h6>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <a href="{% url 'addquestion' %}" class="btn btn-primary w-100 py-3">
+                            <i class="bi bi-plus-circle-fill d-block fs-3 mb-1"></i>
+                            Add Question
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'addstudent' %}" class="btn btn-info w-100 py-3 text-white">
+                            <i class="bi bi-person-plus-fill d-block fs-3 mb-1"></i>
+                            Add Student
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'student_login' %}" class="btn btn-success w-100 py-3">
+                            <i class="bi bi-play-circle-fill d-block fs-3 mb-1"></i>
+                            Start Exam
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'showallresults' %}" class="btn btn-warning w-100 py-3 text-dark">
+                            <i class="bi bi-bar-chart-fill d-block fs-3 mb-1"></i>
+                            View Results
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MANAGEMENT CARDS -->
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0"><i class="bi bi-question-diamond-fill me-2"></i>Question Management</h6>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'showallquestions' %}" class="list-group-item list-group-item-action d-flex align-items-center gap-3 border-0 py-3">
+                        <i class="bi bi-list-ul fs-5 text-primary"></i>
+                        <div><strong>View All Questions</strong><br><small class="text-muted">Browse & search questions</small></div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </a>
+                    <a href="{% url 'addquestion' %}" class="list-group-item list-group-item-action d-flex align-items-center gap-3 border-0 py-3">
+                        <i class="bi bi-plus-circle fs-5 text-success"></i>
+                        <div><strong>Add New Question</strong><br><small class="text-muted">Create question with options</small></div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </a>
+                    <a href="{% url 'viewquestioncurd' %}" class="list-group-item list-group-item-action d-flex align-items-center gap-3 border-0 py-3">
+                        <i class="bi bi-table fs-5 text-info"></i>
+                        <div><strong>Question CURD Panel</strong><br><small class="text-muted">Create, Update, Read, Delete</small></div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0"><i class="bi bi-people-fill me-2"></i>Student Management</h6>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'showallstudent' %}" class="list-group-item list-group-item-action d-flex align-items-center gap-3 border-0 py-3">
+                        <i class="bi bi-person-badge fs-5 text-primary"></i>
+                        <div><strong>View All Students</strong><br><small class="text-muted">Browse registered students</small></div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </a>
+                    <a href="{% url 'addstudent' %}" class="list-group-item list-group-item-action d-flex align-items-center gap-3 border-0 py-3">
+                        <i class="bi bi-person-plus fs-5 text-success"></i>
+                        <div><strong>Register Student</strong><br><small class="text-muted">Add new student account</small></div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </a>
+                    <a href="{% url 'viewstudentcurd' %}" class="list-group-item list-group-item-action d-flex align-items-center gap-3 border-0 py-3">
+                        <i class="bi bi-person-lines-fill fs-5 text-info"></i>
+                        <div><strong>Student CURD Panel</strong><br><small class="text-muted">Create, Update, Read, Delete</small></div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

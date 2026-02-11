@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login - ExamApp Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #4F46E5 100%);
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .login-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.3);
+        }
+        .login-logo {
+            width: 70px; height: 70px;
+            background: linear-gradient(135deg, #4F46E5, #06B6D4);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: #fff;
+            margin: 0 auto 20px;
+        }
+        .form-control { border-radius: 10px; padding: 12px 16px; border: 1.5px solid #E2E8F0; }
+        .form-control:focus { border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,.15); }
+        .btn-login {
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            border: none; border-radius: 10px;
+            padding: 13px; font-weight: 600;
+            color: #fff; width: 100%; font-size: 1rem;
+        }
+        .btn-login:hover { background: linear-gradient(135deg, #3730A3, #6D28D9); color: #fff; }
+        .back-link { color: #4F46E5; text-decoration: none; font-size: .85rem; }
+        .back-link:hover { color: #3730A3; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-logo"><i class="bi bi-mortarboard-fill"></i></div>
+        <h4 class="text-center fw-bold mb-1">Student Login</h4>
+        <p class="text-center text-muted mb-4 small">Enter your credentials to start the exam</p>
+
+        {% if messages %}
+        {% for msg in messages %}
+        <div class="alert alert-danger alert-dismissible fade show py-2 px-3" role="alert">
+            <i class="bi bi-x-circle-fill me-2"></i>{{ msg }}
+            <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'student_login' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-secondary" style="font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-person-fill text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0" name="username" placeholder="Your username" required>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label fw-semibold text-secondary" style="font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock-fill text-muted"></i></span>
+                    <input type="password" class="form-control border-start-0" name="password" id="password" placeholder="Your password" required>
+                    <button class="btn btn-outline-secondary border-start-0" type="button" onclick="togglePassword()">
+                        <i class="bi bi-eye-fill" id="eye-icon"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-login mb-3">
+                <i class="bi bi-play-circle-fill me-2"></i>Login & Start Exam
+            </button>
+        </form>
+        <div class="text-center">
+            <a href="{% url 'home' %}" class="back-link">
+                <i class="bi bi-house-fill me-1"></i>Back to Admin Panel
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    function togglePassword() {
+        const pw = document.getElementById('password');
+        const icon = document.getElementById('eye-icon');
+        pw.type = pw.type === 'password' ? 'text' : 'password';
+        icon.className = pw.type === 'password' ? 'bi bi-eye-fill' : 'bi bi-eye-slash-fill';
+    }
+    </script>
+</body>
+</html>

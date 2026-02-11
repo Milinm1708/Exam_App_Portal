@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Update Question - ExamApp Portal{% endblock %}
+{% block page_title %}Update Question{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'showallquestions' %}" class="text-decoration-none">Questions</a></li>
+<li class="breadcrumb-item active">Update Question</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-pencil-fill me-2"></i>Update Question #{{ question.qid }}</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{% url 'updatequestion' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="qid" value="{{ question.qid }}">
+                    <div class="mb-4">
+                        <label class="form-label">Question Text *</label>
+                        <textarea class="form-control" name="qtext" rows="3" required>{{ question.qtext }}</textarea>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Option A *</label>
+                            <input type="text" class="form-control" name="op1" value="{{ question.op1 }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Option B *</label>
+                            <input type="text" class="form-control" name="op2" value="{{ question.op2 }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Option C *</label>
+                            <input type="text" class="form-control" name="op3" value="{{ question.op3 }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Option D *</label>
+                            <input type="text" class="form-control" name="op4" value="{{ question.op4 }}" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Correct Answer *</label>
+                            <select class="form-select" name="correct_ans" required>
+                                <option value="op1" {% if question.correct_ans == 'op1' %}selected{% endif %}>Option A</option>
+                                <option value="op2" {% if question.correct_ans == 'op2' %}selected{% endif %}>Option B</option>
+                                <option value="op3" {% if question.correct_ans == 'op3' %}selected{% endif %}>Option C</option>
+                                <option value="op4" {% if question.correct_ans == 'op4' %}selected{% endif %}>Option D</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Subject *</label>
+                            <input type="text" class="form-control" name="subject" value="{{ question.subject }}" required>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-warning px-4">
+                            <i class="bi bi-save-fill me-2"></i>Update Question
+                        </button>
+                        <a href="{% url 'showallquestions' %}" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x-circle me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Select Subject - ExamApp Portal{% endblock %}
+{% block page_title %}Select Exam Subject{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Select Subject</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card text-center">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-book-fill me-2"></i>Choose Your Exam Subject</h5>
+            </div>
+            <div class="card-body p-5">
+                <p class="text-muted mb-4">Welcome, <strong>{{ request.session.student_name }}</strong>! Select a subject to begin your exam.</p>
+                {% if subjects %}
+                <div class="row g-3 justify-content-center">
+                    {% for subject in subjects %}
+                    <div class="col-md-4">
+                        <a href="{% url 'starttest' %}?subject={{ subject }}" class="btn btn-outline-primary w-100 py-4 h-100 d-flex flex-column align-items-center justify-content-center gap-2">
+                            <i class="bi bi-journal-check fs-2"></i>
+                            <strong>{{ subject }}</strong>
+                            <small class="text-muted">Click to start</small>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="py-4">
+                    <i class="bi bi-inbox display-1 text-muted"></i>
+                    <h5 class="mt-3 text-muted">No subjects available</h5>
+                    <p class="text-muted">Please ask your administrator to add questions first.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

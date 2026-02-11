@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}All Students - ExamApp Portal{% endblock %}
+{% block page_title %}All Students{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Students</li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg,#F8FAFC,#E0F2FE);">
+        <h5 class="mb-0 fw-bold text-info"><i class="bi bi-people-fill me-2"></i>Registered Students</h5>
+        <a href="{% url 'addstudent' %}" class="btn btn-info btn-sm text-white">
+            <i class="bi bi-person-plus-fill me-1"></i>Add Student
+        </a>
+    </div>
+    <div class="card-body">
+        {% if students %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>SID</th>
+                        <th>Username</th>
+                        <th>Registered</th>
+                        <th>Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><span class="badge bg-secondary">{{ student.sid }}</span></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center" style="width:32px;height:32px;font-size:.85rem;">
+                                {{ student.username|first|upper }}
+                            </div>
+                            <strong>{{ student.username }}</strong>
+                        </div>
+                    </td>
+                    <td><small class="text-muted">{{ student.created_at|date:"d M Y H:i" }}</small></td>
+                    <td><small class="text-muted">{{ student.Updated_at|date:"d M Y H:i" }}</small></td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'viewupdatestupage' student.sid %}" class="btn btn-sm btn-warning" title="Edit">
+                                <i class="bi bi-pencil-fill"></i>
+                            </a>
+                            <a href="{% url 'viewdeletestudentpage' student.sid %}" class="btn btn-sm btn-danger" title="Delete">
+                                <i class="bi bi-trash-fill"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="text-muted small mt-2">
+            <i class="bi bi-info-circle me-1"></i>Total {{ students|length }} student(s)
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-people display-1 text-muted"></i>
+            <h5 class="mt-3 text-muted">No students registered yet</h5>
+            <a href="{% url 'addstudent' %}" class="btn btn-info text-white mt-2">Register First Student</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
